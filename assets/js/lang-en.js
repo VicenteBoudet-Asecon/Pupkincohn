@@ -19,6 +19,7 @@ window.PKCN_I18N = {
     'lang.aria': 'Language',
 
     /* navigation */
+    'nav.home': 'Home',
     'nav.firm': 'The firm',
     'nav.areas': 'Practice areas',
     'nav.approach': 'Approach',
@@ -38,6 +39,16 @@ window.PKCN_I18N = {
     'hero.s3.t': 'Local expertise, <em>international reach</em>.',
     'hero.s3.d': 'We advise on investments and cross-border transactions with deep knowledge of Chilean tax rules.',
     'tiles.aria': 'Quick access to practice areas',
+
+    /* home overview */
+    'home.kicker': 'Get to know the firm',
+    'home.title': 'One firm, one method and one team <em>at your service</em>.',
+    'home.intro': 'Explore how we work, what we specialize in and who will be handling your matter.',
+    'home.c1.d': 'A firm specialized in tax law, with business judgment and absolute confidentiality.',
+    'home.c2.d': 'Six practice areas, from preventive planning to defense before the authorities and the courts.',
+    'home.c3.d': 'A clear four-stage method: diagnosis, strategy, implementation and follow-up.',
+    'home.c4.d': 'Partners, directors and attorneys handling every matter, with direct and close collaboration.',
+    'home.more': 'Learn more',
 
     /* the firm */
     'firma.kicker': 'The firm',

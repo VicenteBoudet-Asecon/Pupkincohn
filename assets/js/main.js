@@ -96,7 +96,62 @@
   root.classList.add('i18n-ready');
 
   /* ------------------------------------------------------------------
-     Header: scrolled state, mobile menu, active link
+     Tabs. The site is a set of views (#inicio, #firma, …) and only one is
+     shown at a time: <html data-route> picks it (CSS does the hiding).
+     The URL hash is the source of truth, so links, reload and the browser's
+     back button all work. The <head> script sets the first value.
+     ------------------------------------------------------------------ */
+  const ROUTES = ['inicio', 'firma', 'areas', 'enfoque', 'equipo', 'contacto'];
+  let route = ROUTES.includes(root.dataset.route) ? root.dataset.route : 'inicio';
+  let fromHeader = false; // header links keep keyboard focus; any other link hands it to the new view
+
+  const routeFromHash = () => {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* malformed hash */ }
+    return ROUTES.includes(id) ? id : null;
+  };
+
+  function markNav() {
+    $$('.nav a[href^="#"]').forEach((a) => {
+      if (a.getAttribute('href') === '#' + route) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function showRoute(next) {
+    route = next;
+    root.setAttribute('data-route', next);
+    markNav();
+    window.scrollTo(0, 0);
+    if (heroState) heroState.schedule();   // the hero only auto-advances while the home tab is open
+    if (!fromHeader) {
+      // The link that was clicked may live in the view that just disappeared: move focus to the new view's title.
+      const title = next === 'inicio' ? $('#main > h1') : $('h2', $('#' + next));
+      if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
+    }
+    fromHeader = false;
+  }
+
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* ignore */ }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (a.classList.contains('skip')) {      // "skip to content" must not change the tab
+      e.preventDefault();
+      $('#main').focus({ preventScroll: false });
+      return;
+    }
+    fromHeader = !!a.closest('.site-header');
+  });
+  window.addEventListener('hashchange', () => {
+    const next = routeFromHash();
+    if (next && next !== route) showRoute(next);
+    else fromHeader = false;
+  });
+  markNav();
+
+  /* ------------------------------------------------------------------
+     Header: scrolled state, mobile menu
      ------------------------------------------------------------------ */
   const header = $('.site-header');
   let ticking = false;
@@ -120,23 +175,6 @@
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   window.matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
-
-  // Highlight the nav link of the section currently in view
-  const navLinks = $$('.nav__list a');
-  // The hero is observed too (it has no nav link), so scrolling back up clears the highlight.
-  const sections = [$('#inicio'), ...navLinks.map((a) => $(a.getAttribute('href')))].filter(Boolean);
-  if ('IntersectionObserver' in window) {
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((a) => {
-          if (a.getAttribute('href') === '#' + entry.target.id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach((s) => spy.observe(s));
-  }
 
   /* ------------------------------------------------------------------
      Reveal on scroll
@@ -199,7 +237,7 @@
     let userPaused = reduceMotion;   // never auto-advance for people who asked for less motion
     let hovering = false;
 
-    const playing = () => !userPaused && !hovering && !document.hidden;
+    const playing = () => !userPaused && !hovering && !document.hidden && route === 'inicio';
 
     function sync() {
       slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
@@ -238,7 +276,7 @@
     hero.addEventListener('focusout', () => { hovering = false; schedule(); });
     document.addEventListener('visibilitychange', schedule);
 
-    heroState = { refreshLabels };
+    heroState = { refreshLabels, schedule };
     refreshLabels();
     sync();
     schedule();

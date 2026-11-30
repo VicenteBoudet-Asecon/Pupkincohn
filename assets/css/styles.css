@@ -37,7 +37,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) - 8px); -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--white);
@@ -60,6 +60,8 @@ h1, h2, h3 { font-family: var(--font); font-weight: 400; color: var(--ink); lett
 em { font-style: normal; color: var(--brand); }
 ::selection { background: var(--brand); color: #fff; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+/* Containers that receive focus from script (after switching tab) need no ring */
+[tabindex="-1"]:focus { outline: none; }
 
 .wrap { width: min(100% - (var(--gutter) * 2), 1200px); margin-inline: auto; }
 
@@ -134,8 +136,8 @@ em { font-style: normal; color: var(--brand); }
 .nav__list { display: flex; gap: 2rem; }
 .nav__list a { position: relative; display: block; padding: .5rem 0; font-size: 1rem; line-height: 1; color: var(--ink); transition: color .25s; }
 .nav__list a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--brand); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease); }
-.nav__list a:hover, .nav__list a[aria-current="true"] { color: var(--brand); }
-.nav__list a:hover::after, .nav__list a[aria-current="true"]::after { transform: scaleX(1); }
+.nav__list a:hover, .nav__list a[aria-current="page"] { color: var(--brand); }
+.nav__list a:hover::after, .nav__list a[aria-current="page"]::after { transform: scaleX(1); }
 
 .site-header__tools { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; }
 
@@ -245,11 +247,49 @@ em { font-style: normal; color: var(--brand); }
 }
 
 /* ==========================================================================
+   Tabs: the site is a set of views and only one is shown at a time.
+   <html data-route="…"> (set in <head>, kept in sync by main.js) picks it.
+   Without JavaScript every view is shown, stacked, as a normal long page.
+   ========================================================================== */
+.js .view { display: none; }
+.js[data-route="inicio"] #inicio,
+.js[data-route="firma"] #firma,
+.js[data-route="areas"] #areas,
+.js[data-route="enfoque"] #enfoque,
+.js[data-route="equipo"] #equipo,
+.js[data-route="contacto"] #contacto { display: block; animation: view-in .45s var(--ease) both; }
+@keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ==========================================================================
    Sections
    ========================================================================== */
 .section { padding-block: clamp(4.5rem, 8vw, 7.5rem); background: var(--white); }
 .section--soft { background: var(--soft); }
 .section__head { max-width: 46rem; margin-bottom: clamp(2.2rem, 4.5vw, 3.8rem); }
+/* A tab that is not the home page starts below the fixed header, with no hero above it */
+.section.view { padding-top: calc(var(--header-h) + clamp(2.5rem, 5vw, 4.5rem)); min-height: 62svh; }
+
+/* ---------- Inicio: resumen de las demás pestañas ---------- */
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.cards li { display: flex; }
+.card {
+  display: flex; flex-direction: column; width: 100%; padding: 1.9rem 1.7rem 1.7rem;
+  background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: var(--radius);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+}
+.card:hover { transform: translateY(-5px); border-color: #c5d3e2; border-top-color: var(--brand); box-shadow: 0 22px 34px -24px rgba(36, 74, 117, .5); }
+.card__num { margin-bottom: 1.4rem; font-size: .9rem; font-weight: 500; letter-spacing: .06em; color: var(--brand); font-variant-numeric: tabular-nums; }
+.card__title { margin-bottom: .7rem; font-size: 1.4rem; font-weight: 500; }
+.card__desc { flex: 1; font-size: 1rem; line-height: 1.6; color: var(--text); }
+.card__more { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.6rem; font-size: .95rem; font-weight: 500; color: var(--brand); }
+.card__more::after { content: "→"; transition: transform .3s var(--ease); }
+.card:hover .card__more::after { transform: translateX(4px); }
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+
+.cta-band { padding-block: clamp(3.5rem, 6vw, 5.5rem); }
+.cta-band__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.8rem 3rem; }
+.cta-band .lead { max-width: 36rem; }
 
 /* ---------- La firma ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
@@ -444,7 +484,6 @@ em { font-style: normal; color: var(--brand); }
 .no-js .area__panel > div { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .step::before { background-size: 100% 100%, 100% 100%; }

@@ -8,16 +8,34 @@ Bilingüe español / inglés con selector **ES | EN**.
 ## Estructura
 
 ```
-index.html                 Página única (el español es el texto original)
+index.html                 Un solo archivo con todas las pestañas (el español es el texto original)
 assets/
   css/styles.css           Sistema de diseño y estilos
-  js/main.js               Comportamiento: idioma, menú, acordeón, formulario…
+  js/main.js               Comportamiento: pestañas, idioma, menú, acordeón, formulario…
   js/lang-en.js            Traducciones al inglés (+ textos que solo usa JavaScript)
   fonts/                   Jost (variable), alojada localmente
   img/                     Logo vectorial, favicon, imagen para redes (og-image.png) y fotos del hero/firma
 Logo/                      Originales de marca (.ai / .png). Solo en el equipo local: no se publica en GitHub
 robots.txt, sitemap.xml
 ```
+
+## Pestañas
+
+El sitio no es una página larga: cada sección es una **pestaña** y se muestra una a la vez.
+
+| Pestaña | Dirección | Contenido |
+|---|---|---|
+| Inicio | `#inicio` | Hero con mensajes rotativos, accesos rápidos a las áreas, tarjetas-resumen de las demás pestañas, «A quiénes asesoramos» y llamado a contacto |
+| La firma | `#firma` | Presentación y pilares |
+| Áreas de práctica | `#areas` | Acordeón de las seis áreas |
+| Enfoque | `#enfoque` | Método en cuatro etapas |
+| Equipo | `#equipo` | Organigrama |
+| Contacto | `#contacto` | Datos y formulario |
+
+La pestaña abierta vive en la URL (`…/#equipo`), así que se puede enlazar, recargar y usar el botón Atrás. Si falta o no existe el `#`, se abre Inicio.
+
+- **Agregar una pestaña:** en `index.html`, cree `<section class="section view" id="nueva">…</section>`; agregue `'nueva'` a la lista de rutas del `<script>` del `<head>` y a `ROUTES` en `assets/js/main.js`; agregue su regla `.js[data-route="nueva"] #nueva` junto a las demás en `styles.css` (bloque «Tabs»); y un enlace `<a href="#nueva">` en el menú.
+- Sin JavaScript, todas las pestañas se muestran una debajo de otra, como una página larga normal.
 
 ## Cómo editar textos
 

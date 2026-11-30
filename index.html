@@ -28,10 +28,13 @@
   <link rel="stylesheet" href="assets/css/styles.css">
 
   <script>
-    /* Resolve the language before first paint: ?lang= > saved choice > browser language. */
+    /* Resolve the language and the open tab before first paint.
+       Language: ?lang= > saved choice > browser language. Tab: the #hash, else "inicio". */
     (function (d) {
       var h = d.documentElement;
       h.className = h.className.replace('no-js', 'js');
+      var hash = location.hash.slice(1);
+      h.setAttribute('data-route', ['inicio', 'firma', 'areas', 'enfoque', 'equipo', 'contacto'].indexOf(hash) > -1 ? hash : 'inicio');
       var lang = 'es';
       try {
         var q = new URLSearchParams(location.search).get('lang');
@@ -87,6 +90,7 @@
 
     <nav class="nav" id="nav" aria-label="Navegación principal" data-i18n-attr="aria-label:nav.aria">
       <ul class="nav__list">
+        <li><a href="#inicio" data-i18n="nav.home">Inicio</a></li>
         <li><a href="#firma" data-i18n="nav.firm">La firma</a></li>
         <li><a href="#areas" data-i18n="nav.areas">Áreas de práctica</a></li>
         <li><a href="#enfoque" data-i18n="nav.approach">Enfoque</a></li>
@@ -108,17 +112,22 @@
   </div>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
+  <h1 class="sr-only" data-i18n="hero.h1">Pupkin Cohn — Estudio Legal Tributario</h1>
 
-  <!-- ============================ HERO ============================ -->
-  <section class="hero" id="inicio" aria-roledescription="carousel" aria-label="Mensajes destacados" data-i18n-attr="aria-label:hero.aria">
+  <!-- Cada .view es una pestaña. Se muestra solo la que indica data-route en <html> (ver main.js). -->
+
+  <!-- ============================ INICIO ============================ -->
+  <div class="view" id="inicio">
+
+  <!-- Hero -->
+  <section class="hero" aria-roledescription="carousel" aria-label="Mensajes destacados" data-i18n-attr="aria-label:hero.aria">
     <div class="hero__media" aria-hidden="true">
       <img src="assets/img/hero-1800.jpg" srcset="assets/img/hero-900.jpg 900w, assets/img/hero-1800.jpg 1800w" sizes="100vw" alt="" width="1800" height="1198" fetchpriority="high" decoding="async">
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
 
     <div class="wrap hero__inner">
-      <h1 class="sr-only" data-i18n="hero.h1">Pupkin Cohn — Estudio Legal Tributario</h1>
       <div class="hero__slides" id="hero-slides" aria-live="off">
         <div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 / 3">
           <h2 class="hero__title" data-i18n="hero.title">Certeza tributaria para las decisiones que <em>definen</em> su negocio.</h2>
@@ -165,8 +174,84 @@
     </ul>
   </div>
 
+  <!-- Resumen del sitio: una tarjeta por pestaña -->
+  <section class="section section--soft" aria-labelledby="home-title">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="eyebrow" data-reveal data-i18n="home.kicker">Conozca el estudio</p>
+        <h2 class="h2" id="home-title" data-reveal data-i18n="home.title">Una firma, un método y un equipo <em>a su servicio</em>.</h2>
+        <p class="lead" data-reveal data-i18n="home.intro">Explore cómo trabajamos, en qué nos especializamos y quiénes estarán a cargo de su caso.</p>
+      </div>
+
+      <ul class="cards" data-stagger>
+        <li data-reveal>
+          <a class="card" href="#firma">
+            <span class="card__num">01</span>
+            <h3 class="card__title" data-i18n="nav.firm">La firma</h3>
+            <p class="card__desc" data-i18n="home.c1.d">Un estudio especializado en derecho tributario, con criterio de negocio y absoluta reserva.</p>
+            <span class="card__more" data-i18n="home.more">Ver más</span>
+          </a>
+        </li>
+        <li data-reveal>
+          <a class="card" href="#areas">
+            <span class="card__num">02</span>
+            <h3 class="card__title" data-i18n="nav.areas">Áreas de práctica</h3>
+            <p class="card__desc" data-i18n="home.c2.d">Seis áreas, de la planificación preventiva a la defensa ante la autoridad y los tribunales.</p>
+            <span class="card__more" data-i18n="home.more">Ver más</span>
+          </a>
+        </li>
+        <li data-reveal>
+          <a class="card" href="#enfoque">
+            <span class="card__num">03</span>
+            <h3 class="card__title" data-i18n="nav.approach">Enfoque</h3>
+            <p class="card__desc" data-i18n="home.c3.d">Un método claro en cuatro etapas: diagnóstico, estrategia, implementación y seguimiento.</p>
+            <span class="card__more" data-i18n="home.more">Ver más</span>
+          </a>
+        </li>
+        <li data-reveal>
+          <a class="card" href="#equipo">
+            <span class="card__num">04</span>
+            <h3 class="card__title" data-i18n="nav.team">Equipo</h3>
+            <p class="card__desc" data-i18n="home.c4.d">Socios, dirección y abogados a cargo de cada caso, con trato directo y cercano.</p>
+            <span class="card__more" data-i18n="home.more">Ver más</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- A quiénes asesoramos -->
+  <section class="section" aria-labelledby="clients-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h2" id="clients-title" data-reveal data-i18n="clients.label">A quiénes asesoramos</h2>
+      </div>
+      <ul class="clients" data-stagger>
+        <li data-reveal data-i18n="c1">Grupos empresariales</li>
+        <li data-reveal data-i18n="c2">Inversionistas extranjeros</li>
+        <li data-reveal data-i18n="c3">Family offices y patrimonios familiares</li>
+        <li data-reveal data-i18n="c4">Fondos de inversión</li>
+        <li data-reveal data-i18n="c5">Empresas medianas y startups</li>
+        <li data-reveal data-i18n="c6">Otros estudios y asesores</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Llamado a la acción -->
+  <section class="section section--blue cta-band" aria-labelledby="cta-title">
+    <div class="wrap cta-band__inner">
+      <div>
+        <h2 class="h2" id="cta-title" data-reveal data-i18n="contact.title">Conversemos.</h2>
+        <p class="lead" data-reveal data-i18n="contact.lead">Cuéntenos su situación. Le responderemos con la prontitud y la reserva que su caso requiere.</p>
+      </div>
+      <a class="btn btn--light" href="#contacto" data-reveal data-i18n="hero.cta1">Agendar una reunión</a>
+    </div>
+  </section>
+
+  </div><!-- /#inicio -->
+
   <!-- ============================ LA FIRMA ============================ -->
-  <section class="section" id="firma" aria-labelledby="firma-title">
+  <section class="section view" id="firma" aria-labelledby="firma-title">
     <div class="wrap">
       <div class="split">
         <div class="split__copy">
@@ -207,7 +292,7 @@
   </section>
 
   <!-- ============================ ÁREAS ============================ -->
-  <section class="section section--soft" id="areas" aria-labelledby="areas-title">
+  <section class="section section--soft view" id="areas" aria-labelledby="areas-title">
     <div class="wrap">
       <div class="section__head">
         <p class="eyebrow" data-reveal data-i18n="areas.kicker">Áreas de práctica</p>
@@ -333,25 +418,8 @@
     </div>
   </section>
 
-  <!-- ============================ A QUIÉNES ASESORAMOS ============================ -->
-  <section class="section" aria-labelledby="clients-title">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 class="h2" id="clients-title" data-reveal data-i18n="clients.label">A quiénes asesoramos</h2>
-      </div>
-      <ul class="clients" data-stagger>
-        <li data-reveal data-i18n="c1">Grupos empresariales</li>
-        <li data-reveal data-i18n="c2">Inversionistas extranjeros</li>
-        <li data-reveal data-i18n="c3">Family offices y patrimonios familiares</li>
-        <li data-reveal data-i18n="c4">Fondos de inversión</li>
-        <li data-reveal data-i18n="c5">Empresas medianas y startups</li>
-        <li data-reveal data-i18n="c6">Otros estudios y asesores</li>
-      </ul>
-    </div>
-  </section>
-
   <!-- ============================ ENFOQUE ============================ -->
-  <section class="section section--soft" id="enfoque" aria-labelledby="enfoque-title">
+  <section class="section section--soft view" id="enfoque" aria-labelledby="enfoque-title">
     <div class="wrap">
       <div class="section__head">
         <p class="eyebrow" data-reveal data-i18n="approach.kicker">Enfoque</p>
@@ -385,7 +453,7 @@
   </section>
 
   <!-- ============================ EQUIPO ============================ -->
-  <section class="section" id="equipo" aria-labelledby="equipo-title">
+  <section class="section view" id="equipo" aria-labelledby="equipo-title">
     <div class="wrap">
       <div class="section__head">
         <p class="eyebrow" data-reveal data-i18n="team.kicker">Equipo</p>
@@ -483,7 +551,7 @@
   </section>
 
   <!-- ============================ CONTACTO ============================ -->
-  <section class="section section--blue" id="contacto" aria-labelledby="contacto-title">
+  <section class="section section--blue view" id="contacto" aria-labelledby="contacto-title">
     <div class="wrap contact">
       <div class="contact__intro">
         <p class="eyebrow" data-reveal data-i18n="contact.kicker">Contacto</p>
@@ -576,6 +644,7 @@
       <nav class="site-footer__col" aria-label="La firma" data-i18n-attr="aria-label:footer.firm.aria">
         <p class="site-footer__h" data-i18n="footer.firm">La firma</p>
         <ul>
+          <li><a href="#inicio" data-i18n="nav.home">Inicio</a></li>
           <li><a href="#firma" data-i18n="nav.firm">La firma</a></li>
           <li><a href="#areas" data-i18n="nav.areas">Áreas de práctica</a></li>
           <li><a href="#enfoque" data-i18n="nav.approach">Enfoque</a></li>
