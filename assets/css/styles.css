@@ -359,7 +359,64 @@ em { font-style: normal; color: var(--brand); }
 }
 .step:last-child::before { right: 0; }
 .step.is-visible::before { background-size: 100% 100%, 100% 100%; }
-.step__n { display: block; margin-bottom: .8rem; font-size: 2.6rem; line-height: 1; font-weight: 300; letter-spacing: -.02em; color: var(--brand); font-variant-numeric: tabular-nums; }
+/* a node on the timeline, where each step starts */
+.step::after { content: ""; position: absolute; top: -5px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px var(--soft); }
+.step__n { display: block; margin-bottom: 1rem; font-size: 2.6rem; line-height: 1; font-weight: 300; letter-spacing: -.02em; color: var(--brand); font-variant-numeric: tabular-nums; }
+
+/* Drawing for each step: isometric "technical drawing" on a navy grid (inline SVG, no text).
+   Scenes are generated geometry; classes: b- = base, h- = highlighted solid. */
+.step__art {
+  position: relative; aspect-ratio: 10 / 7; margin-bottom: 1.5rem; overflow: hidden; border-radius: var(--radius);
+  background:
+    linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(155deg, var(--a, #0f2f52), var(--b, #1a4a7c));
+  box-shadow: 0 22px 34px -24px rgba(7, 27, 50, .7);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.step:nth-child(1) .step__art { --a: #0f2f52; --b: #1d4f82; }
+.step:nth-child(2) .step__art { --a: #12385f; --b: #2a6a96; }
+.step:nth-child(3) .step__art { --a: #16365f; --b: #2f5f9c; }
+.step:nth-child(4) .step__art { --a: #0c2a4a; --b: #1f4d7a; }
+.step:hover .step__art { transform: translateY(-4px); box-shadow: 0 28px 38px -24px rgba(7, 27, 50, .8); }
+.step__art svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: .25rem; }
+
+.b-f { stroke: #fff; stroke-opacity: .9; stroke-width: 1.2; stroke-linejoin: round; }
+.b-top { fill: #a9c8ee; fill-opacity: .26; }
+.b-left { fill: #a9c8ee; fill-opacity: .13; }
+.b-right { fill: #03101f; fill-opacity: .3; }
+.h-top, .h-left, .h-right { stroke: #0f2f52; stroke-opacity: .85; }
+.h-top { fill: #cfe3f8; fill-opacity: .95; }
+.h-left { fill: #a9c8ee; fill-opacity: .9; }
+.h-right { fill: #7ea8d6; fill-opacity: .9; }
+
+.b-text { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 2; stroke-linecap: round; }
+.b-handle { fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; }
+.b-lens { fill: #dcebfa; fill-opacity: .3; stroke: #fff; stroke-width: 2; }
+.b-acc { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.b-tile { fill: #fff; fill-opacity: .05; stroke: #fff; stroke-opacity: .2; stroke-width: .8; }
+.b-alt { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2.5 2.5; }
+.b-route { fill: #a9c8ee; fill-opacity: .6; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round; }
+.b-start { fill: none; stroke: #fff; stroke-width: 1.4; }
+.b-dot { fill: #fff; }
+.b-pole { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.b-flag { fill: #cfe3f8; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+
+.b-stud { fill: #fff; fill-opacity: .22; stroke: #fff; stroke-opacity: .85; stroke-width: 1; }
+.b-slot { fill: #a9c8ee; fill-opacity: .08; stroke: #fff; stroke-opacity: .7; stroke-width: 1; stroke-dasharray: 3 3; }
+.b-guide { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 2 3; }
+
+.b-ring { fill: none; stroke: #fff; stroke-opacity: .34; stroke-width: 1; stroke-dasharray: 2 4; }
+.b-shadow { fill: #03101f; fill-opacity: .35; }
+.b-shield { fill: #fff; fill-opacity: .14; }
+.b-shield-half { fill: #a9c8ee; fill-opacity: .42; }
+.b-outline { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
+.b-check { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the pieces assemble one after another once their step has been revealed */
+.js .build { opacity: 0; transform: translateY(var(--dy, 7px)); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(.3s + var(--i, 0) * .08s); }
+.js .step.is-visible .build { opacity: 1; transform: none; }
 .step h3 { margin-bottom: .6rem; font-size: 1.3rem; font-weight: 500; }
 .step p { max-width: 20rem; font-size: 1rem; line-height: 1.6; }
 @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.6rem; } .step::before { right: 0 !important; } }
